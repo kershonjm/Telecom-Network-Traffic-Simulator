@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant User
+    participant Main
+    participant Simulator
+    participant EventQueue
+    participant TrafficSource
+    participant StatsCollector
+
+    User->>Main: run( duration, sampleInterval )
+    Main->>Simulator: run(duration, sampleInterval)
+    Simulator->>TrafficSource: schedule initial ON/OFF & PACKET events
+    Simulator->>EventQueue: add(Event)
+    loop process events
+        EventQueue->>Simulator: poll next Event
+        Simulator->>Simulator: currentTime = event.time
+        Simulator->>Event: execute()
+        alt PACKET_ARRIVAL
+            Simulator->>FIFOBuffer: enqueue()
+            Simulator->>StatsCollector: packetCounted()/packetDropped()
+            Simulator->>EventQueue: schedule next PACKET_ARRIVAL
+        else SOURCE_ON/OFF
+            Simulator->>EventQueue: schedule next state transition
+        else SAMPLE_EVENT
+            Simulator->>StatsCollector: sample()
+        end
+    end
+    Simulator->>StatsCollector: finalize & compute Hurst

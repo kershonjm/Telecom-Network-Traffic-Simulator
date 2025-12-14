@@ -1,0 +1,21 @@
+classDiagram
+    class Main
+    class Simulator
+    class Event
+    class EventQueue
+    class EventType
+    class TrafficSource
+    class ParetoSampler
+    class StatsCollector
+    class FIFOBuffer
+    class HurstEstimator
+    class ConfigLoader
+
+    Main --> Simulator
+    Simulator "1" o-- "*" TrafficSource
+    Simulator "1" o-- "1" EventQueue
+    Simulator "1" o-- "1" StatsCollector
+    Simulator "1" o-- "1" FIFOBuffer
+    TrafficSource --> ParetoSampler : onSampler, offSampler
+    EventQueue --> Event
+    Event --> EventType
